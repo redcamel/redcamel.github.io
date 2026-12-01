@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <title>RedCamel</title>
+  <meta name="description" content="RedCamel — Software engineer building open-source tools and libraries.">
+  <meta name="author" content="RedCamel">
+  <link rel="canonical" href="https://redcamel.github.io/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://redcamel.github.io/">
+  <meta property="og:title" content="RedCamel">
+  <meta property="og:description" content="Software engineer building open-source tools and libraries.">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="RedCamel Home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">redcamel.github.io</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary">
+        <a class="nav-link" href="#projects">Projects</a>
+        <div class="nav-actions">
+          <a class="icon-link" href="https://github.com/redcamel" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+            </svg>
+          </a>
+          <a class="icon-link" href="https://x.com/redcamel15" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+            </svg>
+          </a>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
+            <span class="theme-icon theme-icon--to-dark" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </span>
+            <span class="theme-icon theme-icon--to-light" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+            </span>
+            <span class="sr-only theme-label--to-dark">Switch to dark theme</span>
+            <span class="sr-only theme-label--to-light">Switch to light theme</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title" class="hero-title">RedCamel</h1>
+        <p class="hero-lead">
+          Software engineer building open-source tools and libraries.
+        </p>
+      </section>
+
+      <section id="projects" class="section" aria-labelledby="projects-heading">
+        <div class="section-head">
+          <h2 id="projects-heading" class="section-title">Projects</h2>
+          <span class="section-meta">Open Source</span>
+        </div>
+
+        <ol class="project-list">
+          <li class="project-item">
+            <div class="project-index" aria-hidden="true">01</div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-name">
+                  <a href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer">
+                    RedGPU
+                  </a>
+                </h3>
+                <span class="project-status">Active</span>
+              </div>
+              <p class="project-desc">
+                TypeScript WebGPU 3D/2D graphics engine built on WGSL.
+                Supports PBR, HDR IBL, post-processing (SSR, DOF, TAA, Bloom), glTF 2.0,
+                terrain, water, and GPU-driven LOD.
+              </p>
+              <div class="project-footer">
+                <ul class="tag-list" aria-label="Technologies">
+                  <li>WebGPU</li>
+                  <li>WGSL</li>
+                  <li>TypeScript</li>
+                </ul>
+                <div class="project-links">
+                  <a href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer">
+                    Website<span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <a href="https://github.com/redcamel/RedGPU" target="_blank" rel="noopener noreferrer">
+                    GitHub<span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="project-item">
+            <div class="project-index" aria-hidden="true">02</div>
+            <div class="project-body">
+              <div class="project-top">
+                <h3 class="project-name">
+                  <a href="https://redcamel.github.io/RedDokia/" target="_blank" rel="noopener noreferrer">
+                    RedDokia
+                  </a>
+                </h3>
+                <span class="project-status">Active</span>
+              </div>
+              <p class="project-desc">
+                Zero-dependency, zero-unmount docking layout engine for web applications.
+                Keeps DOM state and WebGPU/WebGL canvases alive across splits, floating panels, and pop-out windows.
+              </p>
+              <div class="project-footer">
+                <ul class="tag-list" aria-label="Technologies">
+                  <li>TypeScript</li>
+                  <li>Zero-Dependency</li>
+                  <li>React / Vue / Svelte</li>
+                </ul>
+                <div class="project-links">
+                  <a href="https://redcamel.github.io/RedDokia/" target="_blank" rel="noopener noreferrer">
+                    Website<span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                  <a href="https://github.com/redcamel/RedDokia" target="_blank" rel="noopener noreferrer">
+                    GitHub<span class="arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-copy">© <span id="year">2026</span> RedCamel</p>
+      <div class="footer-links">
+        <a class="footer-email" href="mailto:webseon@gmail.com">webseon@gmail.com</a>
+        <a class="icon-link icon-link--subtle" href="https://github.com/redcamel" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+          </svg>
+        </a>
+        <a class="icon-link icon-link--subtle" href="https://x.com/redcamel15" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+          </svg>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./main.js" defer></script>
+</body>
+</html>
