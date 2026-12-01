@@ -377,8 +377,8 @@ a:hover .arrow {
 
 .project-item {
   display: grid;
-  grid-template-columns: 32px 1fr;
-  gap: 16px;
+  grid-template-columns: 40px 1fr;
+  gap: 18px;
   padding: 20px 16px;
   margin: 0 -16px;
   border-radius: var(--radius-md);
@@ -391,11 +391,32 @@ a:hover .arrow {
   border-color: var(--border);
 }
 
-.project-index {
-  padding-top: 3px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
+.project-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 2px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.project-logo img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.project-item:hover .project-logo {
+  border-color: var(--border-strong);
+}
+
+.project-logo:hover {
+  transform: translateY(-1px);
 }
 
 .project-top {
@@ -543,7 +564,7 @@ a:hover .arrow {
 
   .project-item {
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 12px;
     padding: 18px 12px;
     margin: 0 -12px;
   }
