@@ -164,4 +164,60 @@
         });
     })(versionBadges[i]);
   }
+
+  // One-click email copy with visual feedback
+  var copyBtn = document.getElementById('copy-email');
+  var copyStatus = document.getElementById('copy-email-status');
+  var copyResetTimer = 0;
+
+  function fallbackCopyText(text) {
+    var textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(textarea);
+  }
+
+  function showCopiedFeedback() {
+    if (!copyBtn) return;
+    copyBtn.classList.add('is-copied');
+    copyBtn.title = 'Copied';
+    if (copyStatus) copyStatus.textContent = 'Email copied to clipboard';
+
+    if (copyResetTimer) {
+      window.clearTimeout(copyResetTimer);
+    }
+    copyResetTimer = window.setTimeout(function () {
+      copyBtn.classList.remove('is-copied');
+      copyBtn.title = 'Copy email';
+      if (copyStatus) copyStatus.textContent = '';
+      copyResetTimer = 0;
+    }, 1800);
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var email = copyBtn.getAttribute('data-copy');
+      if (!email) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(email)
+          .then(showCopiedFeedback)
+          .catch(function () {
+            fallbackCopyText(email);
+            showCopiedFeedback();
+          });
+      } else {
+        fallbackCopyText(email);
+        showCopiedFeedback();
+      }
+    });
+  }
 })();

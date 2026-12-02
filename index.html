@@ -37,6 +37,44 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./styles.css">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://redcamel.github.io/#person",
+          "name": "RedCamel",
+          "url": "https://redcamel.github.io/",
+          "email": "mailto:webseon@gmail.com",
+          "jobTitle": "Software Engineer",
+          "sameAs": [
+            "https://github.com/redcamel",
+            "https://x.com/redcamel15"
+          ]
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "name": "RedGPU",
+          "description": "TypeScript WebGPU 3D/2D graphics engine built on WGSL. Supports PBR, HDR IBL, post-processing (SSR, DOF, TAA, Bloom), glTF 2.0, terrain, water, and GPU-driven LOD.",
+          "url": "https://redcamel.github.io/RedGPU/",
+          "codeRepository": "https://github.com/redcamel/RedGPU",
+          "programmingLanguage": ["TypeScript", "WGSL"],
+          "author": { "@id": "https://redcamel.github.io/#person" }
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "name": "RedDokia",
+          "description": "Zero-dependency, zero-unmount docking layout engine for web applications. Keeps DOM state and WebGPU/WebGL canvases alive across splits, floating panels, and pop-out windows.",
+          "url": "https://redcamel.github.io/RedDokia/",
+          "codeRepository": "https://github.com/redcamel/RedDokia",
+          "programmingLanguage": "TypeScript",
+          "author": { "@id": "https://redcamel.github.io/#person" }
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -106,7 +144,7 @@
                     RedGPU
                   </a>
                 </h3>
-                <span class="project-status" data-version-badge data-repo="redcamel/RedGPU" data-branch="master">Active</span>
+                <a class="project-status" href="https://github.com/redcamel/RedGPU/releases" target="_blank" rel="noopener noreferrer" data-version-badge data-repo="redcamel/RedGPU" data-branch="master" title="View releases">Active</a>
               </div>
               <p class="project-desc">
                 TypeScript WebGPU 3D/2D graphics engine built on WGSL.
@@ -142,7 +180,7 @@
                     RedDokia
                   </a>
                 </h3>
-                <span class="project-status" data-version-badge data-npm="reddokia" data-repo="redcamel/RedDokia" data-branch="main">Active</span>
+                <a class="project-status" href="https://www.npmjs.com/package/reddokia" target="_blank" rel="noopener noreferrer" data-version-badge data-npm="reddokia" data-repo="redcamel/RedDokia" data-branch="main" title="View on npm">Active</a>
               </div>
               <p class="project-desc">
                 Zero-dependency, zero-unmount docking layout engine for web applications.
@@ -172,7 +210,19 @@
     <footer class="site-footer">
       <p class="footer-copy">© <span id="year">2026</span> RedCamel</p>
       <div class="footer-links">
-        <a class="footer-email" href="mailto:webseon@gmail.com">webseon@gmail.com</a>
+        <div class="footer-email-group">
+          <a class="footer-email" href="mailto:webseon@gmail.com">webseon@gmail.com</a>
+          <button type="button" class="copy-btn" id="copy-email" data-copy="webseon@gmail.com" aria-label="Copy email address" title="Copy email">
+            <svg class="copy-icon copy-icon--idle" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="copy-icon copy-icon--done" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span class="sr-only" id="copy-email-status" aria-live="polite"></span>
+          </button>
+        </div>
         <a class="icon-link icon-link--subtle" href="https://github.com/redcamel" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
