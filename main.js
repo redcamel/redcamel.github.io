@@ -220,4 +220,31 @@
       }
     });
   }
+
+  // Subtle cursor spotlight on project rows (zero per-move allocations)
+  var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reducedMotionQuery.matches) {
+    var projectItems = document.querySelectorAll('.project-item');
+    var activeRectLeft = 0;
+    var activeRectTop = 0;
+
+    function handleProjectEnter(event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      var rect = event.currentTarget.getBoundingClientRect();
+      activeRectLeft = rect.left;
+      activeRectTop = rect.top;
+    }
+
+    function handleProjectMove(event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      var style = event.currentTarget.style;
+      style.setProperty('--mx', event.clientX - activeRectLeft + 'px');
+      style.setProperty('--my', event.clientY - activeRectTop + 'px');
+    }
+
+    for (var j = 0; j < projectItems.length; j++) {
+      projectItems[j].addEventListener('pointerenter', handleProjectEnter, { passive: true });
+      projectItems[j].addEventListener('pointermove', handleProjectMove, { passive: true });
+    }
+  }
 })();

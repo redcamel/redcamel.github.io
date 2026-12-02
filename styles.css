@@ -39,6 +39,9 @@
   --glow-light: rgba(220, 38, 38, 0.045);
   --glow-dark: rgba(239, 68, 68, 0.075);
 
+  --spotlight-light: rgba(17, 17, 19, 0.035);
+  --spotlight-dark: rgba(255, 255, 255, 0.045);
+
   /* Fallback default (light) */
   --bg: var(--bg-light);
   --surface: var(--surface-light);
@@ -51,6 +54,7 @@
   --accent: var(--accent-light);
   --accent-soft: var(--accent-soft-light);
   --glow: var(--glow-light);
+  --spotlight: var(--spotlight-light);
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -86,6 +90,7 @@
     --accent: var(--accent-dark);
     --accent-soft: var(--accent-soft-dark);
     --glow: var(--glow-dark);
+    --spotlight: var(--spotlight-dark);
   }
 }
 
@@ -103,6 +108,7 @@
     --accent: light-dark(var(--accent-light), var(--accent-dark));
     --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
     --glow: light-dark(var(--glow-light), var(--glow-dark));
+    --spotlight: light-dark(var(--spotlight-light), var(--spotlight-dark));
   }
 }
 
@@ -246,6 +252,7 @@ a {
   border-radius: 50%;
   background-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
+  animation: livePulse 3.6s var(--ease) infinite;
 }
 
 .header-nav {
@@ -296,7 +303,7 @@ a:hover .arrow {
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
+  transition: color 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease), transform 140ms var(--ease);
 }
 
 .icon-link:hover,
@@ -304,6 +311,20 @@ a:hover .arrow {
   color: var(--text);
   border-color: var(--border-strong);
   background-color: var(--surface-hover);
+}
+
+.icon-link:active,
+.theme-toggle:active,
+.copy-btn:active {
+  transform: scale(0.93);
+}
+
+.theme-toggle svg {
+  transition: transform 240ms var(--ease);
+}
+
+.theme-toggle:hover svg {
+  transform: rotate(-12deg);
 }
 
 .icon-link--subtle {
@@ -376,6 +397,8 @@ a:hover .arrow {
 }
 
 .project-item {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 40px 1fr;
   gap: 18px;
@@ -383,7 +406,17 @@ a:hover .arrow {
   margin: 0 -16px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), opacity 220ms var(--ease);
+}
+
+.project-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 70%);
+  transition: opacity 240ms var(--ease);
 }
 
 .project-item:hover {
@@ -391,7 +424,17 @@ a:hover .arrow {
   border-color: var(--border);
 }
 
+.project-item:hover::before {
+  opacity: 1;
+}
+
+.project-list:has(.project-item:hover) .project-item:not(:hover) {
+  opacity: 0.58;
+}
+
 .project-logo {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -401,7 +444,7 @@ a:hover .arrow {
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background-color: var(--surface);
-  transition: border-color 180ms var(--ease), transform 180ms var(--ease);
+  transition: border-color 180ms var(--ease), transform 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 
 .project-logo img {
@@ -409,14 +452,25 @@ a:hover .arrow {
   width: 24px;
   height: 24px;
   object-fit: contain;
+  transition: transform 220ms var(--ease);
 }
 
 .project-item:hover .project-logo {
   border-color: var(--border-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.project-item:hover .project-logo img {
+  transform: scale(1.05);
 }
 
 .project-logo:hover {
   transform: translateY(-1px);
+}
+
+.project-body {
+  position: relative;
+  z-index: 1;
 }
 
 .project-top {
@@ -462,6 +516,7 @@ a.project-status:hover {
   height: 6px;
   border-radius: 50%;
   background-color: var(--accent);
+  animation: livePulse 3.6s var(--ease) infinite;
 }
 
 .project-desc {
@@ -501,15 +556,32 @@ a.project-status:hover {
 }
 
 .project-links a {
+  position: relative;
   color: var(--text);
   border-bottom: 1px solid var(--border-strong);
   padding-bottom: 1px;
-  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+  transition: color 160ms var(--ease);
+}
+
+.project-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease);
 }
 
 .project-links a:hover {
   color: var(--accent);
-  border-color: var(--accent);
+}
+
+.project-links a:hover::after {
+  transform: scaleX(1);
 }
 
 /* Footer */
@@ -624,6 +696,43 @@ a.project-status:hover {
   }
 }
 
+/* Subtle Entrance & Live Pulse Keyframes */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+}
+
+.site-header {
+  animation: fadeUp 380ms var(--ease) both;
+}
+
+.hero {
+  animation: fadeUp 420ms var(--ease) 55ms both;
+}
+
+#projects {
+  animation: fadeUp 440ms var(--ease) 110ms both;
+}
+
+.site-footer {
+  animation: fadeUp 440ms var(--ease) 165ms both;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -635,5 +744,6 @@ a.project-status:hover {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
