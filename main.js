@@ -2,6 +2,9 @@
   'use strict';
 
   var STORAGE_KEY = 'color-scheme';
+  var VERSION_CACHE_PREFIX = 'rc-ver:';
+  var VERSION_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
   var metaColorScheme = document.querySelector('meta[name="color-scheme"]');
   var toggleButton = document.getElementById('theme-toggle');
   var darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -54,5 +57,111 @@
   var yearEl = document.getElementById('year');
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  // Automatic latest version fetching with localStorage TTL cache
+  function formatVersion(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    var trimmed = raw.trim();
+    if (!trimmed) return null;
+    return 'v' + trimmed.replace(/^v/i, '');
+  }
+
+  function readCachedVersion(key) {
+    try {
+      var raw = localStorage.getItem(VERSION_CACHE_PREFIX + key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.v && Date.now() - parsed.t < VERSION_CACHE_TTL_MS) {
+        return parsed.v;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeCachedVersion(key, version) {
+    try {
+      localStorage.setItem(
+        VERSION_CACHE_PREFIX + key,
+        JSON.stringify({ v: version, t: Date.now() })
+      );
+    } catch (e) {}
+  }
+
+  function fetchJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+
+  function fetchLatestVersion(npmPkg, repo, branch) {
+    var chain = Promise.reject(new Error('init'));
+
+    if (npmPkg) {
+      chain = chain.catch(function () {
+        return fetchJson('https://registry.npmjs.org/' + encodeURIComponent(npmPkg) + '/latest').then(
+          function (data) {
+            var v = formatVersion(data && data.version);
+            if (!v) throw new Error('no npm version');
+            return v;
+          }
+        );
+      });
+    }
+
+    if (repo) {
+      chain = chain.catch(function () {
+        return fetchJson('https://api.github.com/repos/' + repo + '/releases/latest').then(
+          function (data) {
+            var v = formatVersion(data && data.tag_name);
+            if (!v) throw new Error('no release tag');
+            return v;
+          }
+        );
+      });
+
+      if (branch) {
+        chain = chain.catch(function () {
+          return fetchJson(
+            'https://raw.githubusercontent.com/' + repo + '/' + branch + '/package.json'
+          ).then(function (data) {
+            var v = formatVersion(data && data.version);
+            if (!v) throw new Error('no package version');
+            return v;
+          });
+        });
+      }
+    }
+
+    return chain;
+  }
+
+  var versionBadges = document.querySelectorAll('[data-version-badge]');
+  for (var i = 0; i < versionBadges.length; i++) {
+    (function (badge) {
+      var npmPkg = badge.getAttribute('data-npm');
+      var repo = badge.getAttribute('data-repo');
+      var branch = badge.getAttribute('data-branch');
+      var cacheKey = npmPkg || repo;
+      if (!cacheKey) return;
+
+      var cached = readCachedVersion(cacheKey);
+      if (cached) {
+        badge.textContent = cached;
+        badge.title = 'Latest release: ' + cached;
+        return;
+      }
+
+      fetchLatestVersion(npmPkg, repo, branch)
+        .then(function (version) {
+          badge.textContent = version;
+          badge.title = 'Latest release: ' + version;
+          writeCachedVersion(cacheKey, version);
+        })
+        .catch(function () {
+          // Keep default "Active" fallback silently
+        });
+    })(versionBadges[i]);
   }
 })();
