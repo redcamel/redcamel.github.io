@@ -56,11 +56,22 @@
         },
         {
           "@type": "SoftwareSourceCode",
+          "@id": "https://redcamel.github.io/#redgpu",
           "name": "RedGPU",
           "description": "TypeScript WebGPU 3D/2D graphics engine built on WGSL. Supports PBR, HDR IBL, post-processing (SSR, DOF, TAA, Bloom), glTF 2.0, terrain, water, and GPU-driven LOD.",
           "url": "https://redcamel.github.io/RedGPU/",
           "codeRepository": "https://github.com/redcamel/RedGPU",
           "programmingLanguage": ["TypeScript", "WGSL"],
+          "author": { "@id": "https://redcamel.github.io/#person" }
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "name": "RedGPU Editor",
+          "description": "Browser-based WebGPU 3D/2D scene editor built on RedGPU and RedDokia. Supports real-time PBR lookdev, custom WGSL shaders, timeline animation, standalone web export, and AI agent control via MCP.",
+          "url": "https://redcamel.github.io/RedGPUEditor/",
+          "codeRepository": "https://github.com/redcamel/RedGPUEditor",
+          "programmingLanguage": ["TypeScript", "WGSL"],
+          "isBasedOn": { "@id": "https://redcamel.github.io/#redgpu" },
           "author": { "@id": "https://redcamel.github.io/#person" }
         },
         {
@@ -133,40 +144,85 @@
         </div>
 
         <ol class="project-list">
-          <li class="project-item">
-            <a class="project-logo" href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer" aria-label="RedGPU Website">
-              <img src="./logos/redgpu.png" alt="RedGPU logo" width="24" height="24" decoding="async">
-            </a>
-            <div class="project-body">
-              <div class="project-top">
-                <h3 class="project-name">
-                  <a href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer">
-                    RedGPU
-                  </a>
-                </h3>
-                <a class="project-status" href="https://github.com/redcamel/RedGPU/releases" target="_blank" rel="noopener noreferrer" data-version-badge data-repo="redcamel/RedGPU" data-branch="master" title="View releases">Active</a>
-              </div>
-              <p class="project-desc">
-                TypeScript WebGPU 3D/2D graphics engine built on WGSL.
-                Supports PBR, HDR IBL, post-processing (SSR, DOF, TAA, Bloom), glTF 2.0,
-                terrain, water, and GPU-driven LOD.
-              </p>
-              <div class="project-footer">
-                <ul class="tag-list" aria-label="Technologies">
-                  <li>WebGPU</li>
-                  <li>WGSL</li>
-                  <li>TypeScript</li>
-                </ul>
-                <div class="project-links">
-                  <a href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer">
-                    Website<span class="arrow" aria-hidden="true">↗</span>
-                  </a>
-                  <a href="https://github.com/redcamel/RedGPU" target="_blank" rel="noopener noreferrer">
-                    GitHub<span class="arrow" aria-hidden="true">↗</span>
-                  </a>
+          <li class="project-group">
+            <article class="project-item project-item--parent">
+              <a class="project-logo" href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer" aria-label="RedGPU Website">
+                <img src="./logos/redgpu.png" alt="RedGPU logo" width="24" height="24" decoding="async">
+              </a>
+              <div class="project-body">
+                <div class="project-top">
+                  <div class="project-title-group">
+                    <h3 class="project-name">
+                      <a href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer">
+                        RedGPU
+                      </a>
+                    </h3>
+                    <span class="project-url" aria-hidden="true"></span>
+                  </div>
+                  <a class="project-status" href="https://github.com/redcamel/RedGPU/releases" target="_blank" rel="noopener noreferrer" data-version-badge data-repo="redcamel/RedGPU" data-branch="master" title="View releases">Active</a>
+                </div>
+                <p class="project-desc">
+                  TypeScript WebGPU 3D/2D graphics engine built on WGSL.
+                  Supports PBR, HDR IBL, post-processing (SSR, DOF, TAA, Bloom), glTF 2.0,
+                  terrain, water, and GPU-driven LOD.
+                </p>
+                <div class="project-footer">
+                  <ul class="tag-list" aria-label="Technologies">
+                    <li>WebGPU</li>
+                    <li>WGSL</li>
+                    <li>TypeScript</li>
+                  </ul>
+                  <div class="project-links">
+                    <a href="https://redcamel.github.io/RedGPU/" target="_blank" rel="noopener noreferrer">
+                      Website<span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a href="https://github.com/redcamel/RedGPU" target="_blank" rel="noopener noreferrer">
+                      GitHub<span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
+            </article>
+
+            <article class="project-item project-item--child">
+              <a class="project-logo" href="https://redcamel.github.io/RedGPUEditor/" target="_blank" rel="noopener noreferrer" aria-label="RedGPU Editor Website">
+                <img src="./logos/redgpu.png" alt="RedGPU Editor logo" width="20" height="20" decoding="async">
+              </a>
+              <div class="project-body">
+                <div class="project-top">
+                  <div class="project-title-group">
+                    <h3 class="project-name">
+                      <a href="https://redcamel.github.io/RedGPUEditor/" target="_blank" rel="noopener noreferrer">
+                        RedGPU Editor
+                      </a>
+                    </h3>
+                    <span class="project-url" aria-hidden="true"></span>
+                  </div>
+                  <a class="project-status" href="https://github.com/redcamel/RedGPUEditor/releases" target="_blank" rel="noopener noreferrer" data-version-badge data-repo="redcamel/RedGPUEditor" data-branch="master" title="View releases">Active</a>
+                </div>
+                <p class="project-desc">
+                  Browser-based WebGPU 3D/2D scene editor built on RedGPU and RedDokia.
+                  Supports real-time PBR lookdev, custom WGSL shaders, timeline animation,
+                  standalone web export, and AI agent control via MCP.
+                </p>
+                <div class="project-footer">
+                  <ul class="tag-list" aria-label="Technologies">
+                    <li>WebGPU</li>
+                    <li>React</li>
+                    <li>TypeScript</li>
+                    <li>MCP</li>
+                  </ul>
+                  <div class="project-links">
+                    <a href="https://redcamel.github.io/RedGPUEditor/" target="_blank" rel="noopener noreferrer">
+                      Website<span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a href="https://github.com/redcamel/RedGPUEditor" target="_blank" rel="noopener noreferrer">
+                      GitHub<span class="arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
           </li>
 
           <li class="project-item">
@@ -175,11 +231,14 @@
             </a>
             <div class="project-body">
               <div class="project-top">
-                <h3 class="project-name">
-                  <a href="https://redcamel.github.io/RedDokia/" target="_blank" rel="noopener noreferrer">
-                    RedDokia
-                  </a>
-                </h3>
+                <div class="project-title-group">
+                  <h3 class="project-name">
+                    <a href="https://redcamel.github.io/RedDokia/" target="_blank" rel="noopener noreferrer">
+                      RedDokia
+                    </a>
+                  </h3>
+                  <span class="project-url" aria-hidden="true"></span>
+                </div>
                 <a class="project-status" href="https://www.npmjs.com/package/reddokia" target="_blank" rel="noopener noreferrer" data-version-badge data-npm="reddokia" data-repo="redcamel/RedDokia" data-branch="main" title="View on npm">Active</a>
               </div>
               <p class="project-desc">

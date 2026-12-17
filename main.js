@@ -223,8 +223,9 @@
 
   // Subtle cursor spotlight on project rows (zero per-move allocations)
   var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var projectItems = document.querySelectorAll('.project-item');
+
   if (!reducedMotionQuery.matches) {
-    var projectItems = document.querySelectorAll('.project-item');
     var activeRectLeft = 0;
     var activeRectTop = 0;
 
@@ -246,5 +247,185 @@
       projectItems[j].addEventListener('pointerenter', handleProjectEnter, { passive: true });
       projectItems[j].addEventListener('pointermove', handleProjectMove, { passive: true });
     }
+  }
+
+  // Reusable random-character scramble decoder
+  var SCRAMBLE_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var SCRAMBLE_LOWER = 'abcdefghijklmnopqrstuvwxyz';
+  var SCRAMBLE_URL_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789/._-';
+
+  function pickScrambleChar(targetChar, mode) {
+    if (mode === 'url') {
+      return SCRAMBLE_URL_CHARS.charAt(
+        Math.floor(Math.random() * SCRAMBLE_URL_CHARS.length)
+      );
+    }
+    if (targetChar >= 'A' && targetChar <= 'Z') {
+      return SCRAMBLE_UPPER.charAt(Math.floor(Math.random() * SCRAMBLE_UPPER.length));
+    }
+    return SCRAMBLE_LOWER.charAt(Math.floor(Math.random() * SCRAMBLE_LOWER.length));
+  }
+
+  function createScrambler(el, options) {
+    var duration = (options && options.duration) || 380;
+    var mode = (options && options.mode) || 'text';
+    var preserveSpaces = mode !== 'url';
+    var rafId = 0;
+    var active = false;
+
+    function stop() {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      active = false;
+    }
+
+    function run(target) {
+      if (!el || !target) return;
+      stop();
+
+      if (reducedMotionQuery.matches) {
+        el.textContent = target;
+        return;
+      }
+
+      var len = target.length;
+      var startTime = performance.now();
+      var lastNoiseTime = 0;
+      var noiseBuf = new Array(len);
+      active = true;
+
+      function step(now) {
+        var elapsed = now - startTime;
+        var progress = Math.min(1, elapsed / duration);
+        var lockedCount = Math.floor(progress * len);
+
+        if (progress >= 1) {
+          el.textContent = target;
+          rafId = 0;
+          active = false;
+          return;
+        }
+
+        var refreshNoise = now - lastNoiseTime >= 28;
+        if (refreshNoise) lastNoiseTime = now;
+
+        var out = '';
+        for (var k = 0; k < len; k++) {
+          var ch = target.charAt(k);
+          if (k < lockedCount || (preserveSpaces && (ch === ' ' || ch === '.' || ch === '-'))) {
+            out += ch;
+          } else {
+            if (refreshNoise || !noiseBuf[k]) {
+              noiseBuf[k] = pickScrambleChar(ch, mode);
+            }
+            out += noiseBuf[k];
+          }
+        }
+
+        el.textContent = out;
+        rafId = window.requestAnimationFrame(step);
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    return {
+      run: run,
+      stop: stop,
+      isActive: function () {
+        return active;
+      }
+    };
+  }
+
+  // Hero entrance & hover scramble animation
+  var heroTitle = document.getElementById('hero-title');
+  var heroLead = document.querySelector('.hero-lead');
+  if (heroTitle && !reducedMotionQuery.matches) {
+    var heroTitleText = heroTitle.textContent.trim();
+    var titleScrambler = createScrambler(heroTitle, { duration: 460, mode: 'text' });
+    titleScrambler.run(heroTitleText);
+
+    heroTitle.addEventListener('pointerenter', function (event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      if (!titleScrambler.isActive()) {
+        titleScrambler.run(heroTitleText);
+      }
+    });
+  }
+
+  if (heroLead && !reducedMotionQuery.matches) {
+    var heroLeadText = heroLead.textContent.replace(/\s+/g, ' ').trim();
+    var leadScrambler = createScrambler(heroLead, { duration: 680, mode: 'text' });
+    window.setTimeout(function () {
+      leadScrambler.run(heroLeadText);
+    }, 120);
+  }
+
+  // Random-character scramble URL reveal on project hover
+  function formatDisplayUrl(href) {
+    if (!href) return '';
+    return href.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  }
+
+  function setupUrlScramble(item) {
+    var urlEl = item.querySelector('.project-url');
+    var primaryLink = item.querySelector('.project-name a');
+    if (!urlEl || !primaryLink) return;
+
+    var primaryUrl = formatDisplayUrl(primaryLink.getAttribute('href'));
+    var currentTarget = '';
+    var scrambler = createScrambler(urlEl, { duration: 380, mode: 'url' });
+
+    function scrambleTo(target) {
+      if (!target || target === currentTarget) return;
+      currentTarget = target;
+      scrambler.run(target);
+    }
+
+    item.addEventListener('pointerenter', function (event) {
+      if (event.pointerType && event.pointerType !== 'mouse') return;
+      scrambleTo(primaryUrl);
+    });
+
+    item.addEventListener('pointerleave', function () {
+      scrambler.stop();
+      currentTarget = '';
+    });
+
+    item.addEventListener('focusin', function (event) {
+      var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+      scrambleTo(formatDisplayUrl(link ? link.getAttribute('href') : primaryUrl));
+    });
+
+    item.addEventListener('focusout', function (event) {
+      if (!event.relatedTarget || !item.contains(event.relatedTarget)) {
+        scrambler.stop();
+        currentTarget = '';
+      }
+    });
+
+    var subLinks = item.querySelectorAll('.project-status[href], .project-links a[href]');
+    for (var s = 0; s < subLinks.length; s++) {
+      (function (link) {
+        var subUrl = formatDisplayUrl(link.getAttribute('href'));
+        link.addEventListener('pointerenter', function (event) {
+          if (event.pointerType && event.pointerType !== 'mouse') return;
+          scrambleTo(subUrl);
+        });
+        link.addEventListener('pointerleave', function (event) {
+          if (event.pointerType && event.pointerType !== 'mouse') return;
+          if (event.relatedTarget && item.contains(event.relatedTarget)) {
+            scrambleTo(primaryUrl);
+          }
+        });
+      })(subLinks[s]);
+    }
+  }
+
+  for (var m = 0; m < projectItems.length; m++) {
+    setupUrlScramble(projectItems[m]);
   }
 })();

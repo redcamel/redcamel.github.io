@@ -341,6 +341,7 @@ a:hover .arrow {
 }
 
 .hero-title {
+  display: inline-block;
   margin: 0 0 12px;
   font-size: clamp(2rem, 4.8vw, 2.5rem);
   font-weight: 500;
@@ -396,9 +397,14 @@ a:hover .arrow {
   gap: 4px;
 }
 
+.project-group {
+  display: flex;
+  flex-direction: column;
+}
+
 .project-item {
   position: relative;
-  overflow: hidden;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 40px 1fr;
   gap: 18px;
@@ -413,6 +419,8 @@ a:hover .arrow {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 70%);
@@ -429,12 +437,74 @@ a:hover .arrow {
 }
 
 .project-list:has(.project-item:hover) .project-item:not(:hover) {
-  opacity: 0.58;
+  opacity: 0.55;
+}
+
+.project-list:has(.project-item:hover) .project-group:has(.project-item:hover) .project-item:not(:hover) {
+  opacity: 0.82;
+}
+
+/* Connected parent -> child tree line (RedGPU -> RedGPU Editor) */
+.project-item--parent::after {
+  content: '';
+  position: absolute;
+  left: 36px;
+  top: 68px;
+  bottom: -1px;
+  width: 1px;
+  background-color: var(--border-strong);
+  pointer-events: none;
+  transition: background-color 200ms var(--ease);
+}
+
+.project-item--child {
+  grid-template-columns: 34px 1fr;
+  gap: 14px;
+  padding: 16px 16px 18px 60px;
+}
+
+.project-item--child::after {
+  content: '';
+  position: absolute;
+  left: 36px;
+  top: -1px;
+  width: 18px;
+  height: 36px;
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  border-bottom-left-radius: 10px;
+  pointer-events: none;
+  transition: border-color 200ms var(--ease);
+}
+
+.project-item--child .project-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.project-item--child .project-logo img {
+  width: 20px;
+  height: 20px;
+}
+
+.project-item--child .project-name {
+  font-size: 16px;
+}
+
+.project-group:hover .project-item--parent::after {
+  background-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 50%, var(--border-strong));
+}
+
+.project-group:hover .project-item--child::after {
+  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border-strong));
 }
 
 .project-logo {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -468,11 +538,6 @@ a:hover .arrow {
   transform: translateY(-1px);
 }
 
-.project-body {
-  position: relative;
-  z-index: 1;
-}
-
 .project-top {
   display: flex;
   align-items: center;
@@ -481,22 +546,67 @@ a:hover .arrow {
   margin-bottom: 8px;
 }
 
+.project-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
 .project-name {
   margin: 0;
+  flex-shrink: 0;
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.02em;
 }
 
+.project-url {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity 240ms var(--ease), transform 260ms var(--ease);
+}
+
+.project-item:hover .project-url,
+.project-item:focus-within .project-url {
+  opacity: 1;
+  transform: translateX(0);
+}
+
 .project-name a {
-  transition: color 160ms var(--ease);
+  color: var(--text);
+  padding-bottom: 2px;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: color 320ms ease, background-size 360ms var(--ease);
+}
+
+.project-name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-md);
 }
 
 .project-name a:hover {
   color: var(--accent);
+  background-size: 100% 1px;
 }
 
 .project-status {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -557,6 +667,7 @@ a.project-status:hover {
 
 .project-links a {
   position: relative;
+  z-index: 2;
   color: var(--text);
   border-bottom: 1px solid var(--border-strong);
   padding-bottom: 1px;
@@ -688,6 +799,30 @@ a.project-status:hover {
     gap: 12px;
     padding: 18px 12px;
     margin: 0 -12px;
+  }
+
+  .project-item--parent::after {
+    display: none;
+  }
+
+  .project-item--child {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px 12px 18px 28px;
+  }
+
+  .project-item--child::after {
+    left: 12px;
+    top: 8px;
+    bottom: 14px;
+    width: 1px;
+    height: auto;
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .project-url {
+    display: none;
   }
 
   .site-footer {
