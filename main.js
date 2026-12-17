@@ -428,4 +428,181 @@
   for (var m = 0; m < projectItems.length; m++) {
     setupUrlScramble(projectItems[m]);
   }
+
+  // Live deep-space background from NASA Image Library (API key-free, CORS-enabled)
+  var spaceImg = document.getElementById('space-bg-img');
+  var spaceCredit = document.getElementById('space-credit');
+  var spaceCreditLink = document.getElementById('space-credit-link');
+  var spaceRefreshBtn = document.getElementById('space-refresh');
+
+  if (spaceImg) {
+    var SPACE_QUERIES = [
+      'james webb nebula',
+      'hubble deep space nebula',
+      'james webb galaxy',
+      'hubble spiral galaxy',
+      'carina nebula webb'
+    ];
+    var EXCLUDE_PATTERN = /briefing|conference|ceremony|administrator|team|scientist|engineer|diagram|chart|infographic|spectrum|poster|illustration|artist|press|portrait|logo|banner|meeting/i;
+    var spacePool = [];
+    var spaceIndex = -1;
+    var spaceLoading = false;
+
+    function isGoodSpaceItem(item) {
+      if (!item || !item.data || !item.data[0] || !item.href) return false;
+      var meta = item.data[0];
+      var id = meta.nasa_id || '';
+      var title = meta.title || '';
+      if (/^NHQ/i.test(id)) return false;
+      if (EXCLUDE_PATTERN.test(title)) return false;
+      return true;
+    }
+
+    function pickBestAssetUrl(assets) {
+      if (!Array.isArray(assets)) return null;
+      var large = null;
+      var medium = null;
+      var orig = null;
+      for (var i = 0; i < assets.length; i++) {
+        var url = assets[i];
+        if (typeof url !== 'string' || !/\.(jpe?g|png|webp)$/i.test(url)) continue;
+        if (url.indexOf('~large.') !== -1) large = url;
+        else if (url.indexOf('~medium.') !== -1) medium = url;
+        else if (url.indexOf('~orig.') !== -1) orig = url;
+      }
+      // Prefer fast high-res (~large / ~medium) before huge multi-MB ~orig files
+      var chosen = large || medium || orig;
+      return chosen ? chosen.replace(/^http:\/\//i, 'https://') : null;
+    }
+
+    function applySpacePhoto(item) {
+      var meta = item.data[0];
+
+      return fetchJson(item.href.replace(/^http:\/\//i, 'https://'))
+        .then(function (assets) {
+          var imgUrl = pickBestAssetUrl(assets);
+          if (!imgUrl) throw new Error('no suitable image');
+          return imgUrl;
+        })
+        .then(function (imgUrl) {
+          return new Promise(function (resolve, reject) {
+            var settled = false;
+            var preloader = new Image();
+            var timer = window.setTimeout(function () {
+              if (!settled) {
+                settled = true;
+                reject(new Error('image timeout'));
+              }
+            }, 7000);
+
+            preloader.decoding = 'async';
+            preloader.onload = function () {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(timer);
+              // Reject tiny thumbnails or extreme vertical strips while allowing square/landscape JWST & Hubble shots
+              if (
+                preloader.naturalWidth < 800 ||
+                preloader.naturalWidth / Math.max(1, preloader.naturalHeight) < 0.75
+              ) {
+                reject(new Error('low resolution'));
+                return;
+              }
+              resolve(imgUrl);
+            };
+            preloader.onerror = function () {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(timer);
+              reject(new Error('image load error'));
+            };
+            preloader.src = imgUrl;
+          });
+        })
+        .then(function (imgUrl) {
+          spaceImg.classList.remove('is-loaded');
+          spaceImg.src = imgUrl;
+          void spaceImg.offsetWidth;
+          spaceImg.classList.add('is-loaded');
+
+          if (spaceCredit && spaceCreditLink) {
+            var cleanTitle = (meta.title || 'Deep Space').replace(/\s+/g, ' ').trim();
+            spaceCreditLink.textContent = 'NASA · ' + cleanTitle;
+            spaceCreditLink.title = cleanTitle;
+            spaceCreditLink.href =
+              'https://images.nasa.gov/details/' + encodeURIComponent(meta.nasa_id || '');
+            spaceCredit.hidden = false;
+          }
+        });
+    }
+
+    function fetchSpacePool() {
+      var query = SPACE_QUERIES[Math.floor(Math.random() * SPACE_QUERIES.length)];
+      var endpoint =
+        'https://images-api.nasa.gov/search?q=' +
+        encodeURIComponent(query) +
+        '&media_type=image&page_size=24';
+
+      return fetchJson(endpoint).then(function (data) {
+        var items = (data && data.collection && data.collection.items) || [];
+        var filtered = [];
+        for (var i = 0; i < items.length; i++) {
+          if (isGoodSpaceItem(items[i])) filtered.push(items[i]);
+        }
+        for (var j = filtered.length - 1; j > 0; j--) {
+          var r = Math.floor(Math.random() * (j + 1));
+          var tmp = filtered[j];
+          filtered[j] = filtered[r];
+          filtered[r] = tmp;
+        }
+        spacePool = filtered;
+        spaceIndex = -1;
+      });
+    }
+
+    function tryNextCandidate(attemptsLeft) {
+      if (attemptsLeft <= 0 || !spacePool.length) {
+        return Promise.reject(new Error('no suitable high-res photo'));
+      }
+      spaceIndex = (spaceIndex + 1) % spacePool.length;
+      return applySpacePhoto(spacePool[spaceIndex]).catch(function () {
+        return tryNextCandidate(attemptsLeft - 1);
+      });
+    }
+
+    function loadNextSpaceImage() {
+      if (spaceLoading) return;
+      spaceLoading = true;
+      if (spaceRefreshBtn) spaceRefreshBtn.classList.add('is-loading');
+
+      var ready =
+        spacePool.length > 0 && spaceIndex + 1 < spacePool.length
+          ? Promise.resolve()
+          : fetchSpacePool();
+
+      ready
+        .then(function () {
+          return tryNextCandidate(Math.min(12, spacePool.length));
+        })
+        .catch(function () {
+          // Retry once with a fresh query if the current pool had no usable candidates
+          return fetchSpacePool().then(function () {
+            return tryNextCandidate(Math.min(10, spacePool.length));
+          });
+        })
+        .catch(function () {
+          // Fail silently and keep clean default background
+        })
+        .then(function () {
+          spaceLoading = false;
+          if (spaceRefreshBtn) spaceRefreshBtn.classList.remove('is-loading');
+        });
+    }
+
+    if (spaceRefreshBtn) {
+      spaceRefreshBtn.addEventListener('click', loadNextSpaceImage);
+    }
+
+    loadNextSpaceImage();
+  }
 })();

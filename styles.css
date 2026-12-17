@@ -33,6 +33,9 @@
   --accent-light: #dc2626;
   --accent-dark: #ef4444;
 
+  --title-tint-light: #c8281c;
+  --title-tint-dark: #ef4d3c;
+
   --accent-soft-light: rgba(220, 38, 38, 0.08);
   --accent-soft-dark: rgba(239, 68, 68, 0.12);
 
@@ -41,6 +44,9 @@
 
   --spotlight-light: rgba(17, 17, 19, 0.035);
   --spotlight-dark: rgba(255, 255, 255, 0.045);
+
+  --space-opacity-light: 0.05;
+  --space-opacity-dark: 0.11;
 
   /* Fallback default (light) */
   --bg: var(--bg-light);
@@ -52,9 +58,11 @@
   --border: var(--border-light);
   --border-strong: var(--border-strong-light);
   --accent: var(--accent-light);
+  --title-tint: var(--title-tint-light);
   --accent-soft: var(--accent-soft-light);
   --glow: var(--glow-light);
   --spotlight: var(--spotlight-light);
+  --space-opacity: var(--space-opacity-light);
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -88,9 +96,11 @@
     --border: var(--border-dark);
     --border-strong: var(--border-strong-dark);
     --accent: var(--accent-dark);
+    --title-tint: var(--title-tint-dark);
     --accent-soft: var(--accent-soft-dark);
     --glow: var(--glow-dark);
     --spotlight: var(--spotlight-dark);
+    --space-opacity: var(--space-opacity-dark);
   }
 }
 
@@ -106,10 +116,19 @@
     --border: light-dark(var(--border-light), var(--border-dark));
     --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
     --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --title-tint: light-dark(var(--title-tint-light), var(--title-tint-dark));
     --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
     --glow: light-dark(var(--glow-light), var(--glow-dark));
     --spotlight: light-dark(var(--spotlight-light), var(--spotlight-dark));
   }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --space-opacity: var(--space-opacity-dark);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  --space-opacity: var(--space-opacity-light);
 }
 
 /* Theme toggle icon visibility driven purely by active color-scheme */
@@ -218,8 +237,36 @@ a {
   top: 16px;
 }
 
+/* Full-Viewport NASA Deep-Space Background with Horizontal Content Corridor */
+.space-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.space-bg-img {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  opacity: 0;
+  filter: grayscale(1) blur(28px) contrast(1.08) brightness(0.9);
+  transform: scale(1);
+  transition: opacity 1100ms var(--ease);
+}
+
+.space-bg-img.is-loaded {
+  opacity: var(--space-opacity);
+  animation: spaceDrift 48s ease-in-out infinite alternate;
+}
+
 /* Container */
 .page {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
@@ -581,13 +628,13 @@ a:hover .arrow {
 }
 
 .project-name a {
-  color: var(--text);
+  color: var(--title-tint);
   padding-bottom: 2px;
-  background-image: linear-gradient(var(--accent), var(--accent));
+  background-image: linear-gradient(var(--title-tint), var(--title-tint));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
-  transition: color 320ms ease, background-size 360ms var(--ease);
+  transition: background-size 360ms var(--ease);
 }
 
 .project-name a::after {
@@ -599,7 +646,6 @@ a:hover .arrow {
 }
 
 .project-name a:hover {
-  color: var(--accent);
   background-size: 100% 1px;
 }
 
@@ -708,10 +754,68 @@ a.project-status:hover {
   color: var(--text-muted);
 }
 
+.footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .footer-copy {
   margin: 0;
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 12px;
+}
+
+.space-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.space-credit[hidden] {
+  display: none;
+}
+
+.space-credit-link {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 160ms var(--ease);
+}
+
+.space-credit-link:hover {
+  color: var(--text-secondary);
+}
+
+.space-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease), transform 320ms var(--ease);
+}
+
+.space-refresh-btn:hover {
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.space-refresh-btn.is-loading svg {
+  animation: spinOnce 700ms linear infinite;
 }
 
 .footer-links {
@@ -840,6 +944,21 @@ a.project-status:hover {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes spaceDrift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.03) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+@keyframes spinOnce {
+  to {
+    transform: rotate(360deg);
   }
 }
 
